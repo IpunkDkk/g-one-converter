@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="id" class="antialiased">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>G-One Data Converter · Raw Pencairan ke Format OS & Sales Area IV</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237B1325'/%3E%3Cstop offset='100%25' stop-color='%239E1B32'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='27' y='41' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='27' fill='%23ffffff'%3EG1%3C/text%3E%3Ccircle cx='50' cy='50' r='11' fill='%2310b981' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M45 50h10m-3.5-3.5L55 50l-3.5 3.5' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="alternate icon" type="image/jpeg" href="https://lh3.googleusercontent.com/d/1miqgXNqSQUfFP-mTxEI1-4XAIa6u9hVM" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        background-color: #f8fafc;
+        color: #18181b;
+      }
+      .font-mono-num {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        height: 8px;
+        width: 8px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: #f4f4f5;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #d4d4d8;
+        border-radius: 9999px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #a1a1aa;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <!-- Toast Notification -->
+    <div
+      id="toastBox"
+      class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-zinc-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl border border-zinc-700/80 flex items-center gap-2.5"
+    >
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span id="toastText">Berhasil</span>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white border-b border-zinc-200 sticky top-0 z-30 shadow-2xs">
+      <div class="h-[3px] w-full bg-gradient-to-r from-[#7B1325] via-[#9E1B32] to-zinc-900"></div>
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <img
+            src="https://lh3.googleusercontent.com/d/1miqgXNqSQUfFP-mTxEI1-4XAIa6u9hVM"
+            alt="Portal G-One"
+            class="h-10 sm:h-11 w-auto object-contain select-none"
+            onerror="this.outerHTML='<div class=\'w-10 h-10 rounded-lg bg-[#9E1B32] text-white flex items-center justify-center font-mono-num text-sm font-bold shrink-0\'>G1</div>';"
+          />
+          <span class="hidden sm:block h-7 w-px bg-zinc-200"></span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-bold text-zinc-900 tracking-tight">
+                Tools Konversi Data Raw → Format Dashboard Area IV
+              </h1>
+              <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-rose-50 text-[#9E1B32] border border-rose-200">
+                17 Cabang Jatim-Bali
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-zinc-500">
+              Konversi file tarikan system (<span class="font-mono-num">.xls / .xlsx</span>) menjadi format standar sheet <strong>OS</strong> &amp; <strong>Sales</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="clearAllFiles()"
+            id="btnClearFiles"
+            class="hidden px-3 py-1.5 text-xs font-medium text-zinc-700 bg-white border border-zinc-200 rounded-lg hover:bg-zinc-50 transition items-center gap-1.5"
+          >
+            <i data-lucide="trash-2" class="w-3.5 h-3.5 text-zinc-500"></i>
+            <span>Reset File</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+      <!-- Upload + Pengaturan Konversi -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Dropzone -->
+        <div class="lg:col-span-5 bg-white border border-zinc-200 rounded-xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-700">1. Upload File Tarikan System</h2>
+              <span class="text-[11px] text-zinc-400 font-mono-num">Multi-file (.xls / .xlsx)</span>
+            </div>
+            <label
+              id="dropZone"
+              for="rawFileInput"
+              class="mt-1 flex flex-col items-center justify-center border-2 border-dashed border-zinc-300 hover:border-[#9E1B32] hover:bg-rose-50/30 rounded-xl p-5 text-center cursor-pointer transition-colors"
+            >
+              <div class="w-10 h-10 rounded-xl bg-zinc-100 text-zinc-700 flex items-center justify-center mb-2.5">
+                <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-zinc-900">
+                Klik untuk pilih file atau tarik ke sini
+              </p>
+              <p class="text-[11px] text-zinc-500 mt-1">
+                Contoh: <span class="font-mono-num">PENCAIRAN 14 DES 26.xls</span>, <span class="font-mono-num">PENCAIRAN 15 DES 26.xls</span> (bisa gabung beberapa file sekaligus)
+              </p>
+              <input
+                id="rawFileInput"
+                type="file"
+                multiple
+                accept=".xls,.xlsx,.xlsm,.csv"
+                class="hidden"
+                onchange="handleFileSelection(this.files)"
+              />
+            </label>
+          </div>
+
+          <div id="loadedFileList" class="mt-3 space-y-1.5 hidden"></div>
+        </div>
+
+        <!-- Pengaturan & Mapping Reference -->
+        <div class="lg:col-span-7 bg-white border border-zinc-200 rounded-xl p-4 sm:p-5 shadow-2xs space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-700">2. Pengaturan Konversi &amp; Rumus</h2>
+            <button
+              type="button"
+              onclick="toggleMappingGuide()"
+              class="text-[11px] font-medium text-[#9E1B32] hover:underline inline-flex items-center gap-1"
+            >
+              <i data-lucide="info" class="w-3.5 h-3.5"></i>
+              <span>Lihat Tabel Mapping Kolom &amp; Kode 17 Cabang</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-600 mb-1" for="optSortOrder">Urutan Baris Output</label>
+              <select
+                id="optSortOrder"
+                onchange="reprocessRawData()"
+                class="w-full h-9 px-2.5 border border-zinc-200 rounded-lg bg-white text-xs font-medium focus:outline-none focus:border-zinc-900"
+              >
+                <option value="CABANG_DATE" selected>Cabang (A–Z) → Tgl Cair</option>
+                <option value="DATE_CABANG">Tgl Cair → Cabang (A–Z)</option>
+                <option value="ORIGINAL">Urutan Asli Tarikan System</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-600 mb-1" for="optFormulaMode">Mode Rumus OS (Kolom I–L)</label>
+              <select
+                id="optFormulaMode"
+                onchange="reprocessRawData()"
+                class="w-full h-9 px-2.5 border border-zinc-200 rounded-lg bg-white text-xs font-medium focus:outline-none focus:border-zinc-900"
+              >
+                <option value="GSHEETS_REGEX" selected>Google Sheets Persis Rumus Anda (REGEXMATCH)</option>
+                <option value="UNIVERSAL">Universal Excel &amp; Google Sheets (Tanpa REGEX)</option>
+                <option value="STATIC">Nilai Statis Saja (Tanpa Rumus)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-600 mb-1" for="optStatusAwal">Isian Tetap STATUS AWAL (OS)</label>
+              <input
+                id="optStatusAwal"
+                type="text"
+                value="NEW BOOKING"
+                onchange="reprocessRawData()"
+                class="w-full h-9 px-2.5 border border-zinc-200 rounded-lg bg-white text-xs font-mono-num focus:outline-none focus:border-zinc-900"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-600 mb-1" for="optOsSheetName">Nama Sheet Output OS</label>
+              <input
+                id="optOsSheetName"
+                type="text"
+                value="OS Desember 2026"
+                maxlength="31"
+                class="w-full h-9 px-2.5 border border-zinc-200 rounded-lg bg-white text-xs font-medium focus:outline-none focus:border-zinc-900"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-600 mb-1" for="optSalesSheetName">Nama Sheet Output Sales</label>
+              <input
+                id="optSalesSheetName"
+                type="text"
+                value="Sales Tahun 2026"
+                maxlength="31"
+                class="w-full h-9 px-2.5 border border-zinc-200 rounded-lg bg-white text-xs font-medium focus:outline-none focus:border-zinc-900"
+              />
+            </div>
+
+            <div>
+              <label
+                class="block text-[11px] font-semibold text-zinc-600 mb-1"
+                for="optPasteStartRow"
+                title="Dipakai saat tombol Copy Baris (Paste Google Sheets) agar referensi baris rumus G/I/K/N langsung cocok."
+              >
+                Baris Awal Paste Google Sheets
+              </label>
+              <input
+                id="optPasteStartRow"
+                type="number"
+                min="2"
+                step="1"
+                value="2"
+                onchange="renderPreview()"
+                class="w-full h-9 px-2.5 border border-zinc-200 rounded-lg bg-white text-xs font-mono-num focus:outline-none focus:border-zinc-900"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
+            <div class="flex flex-wrap items-center gap-4">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="optArea4Only" type="checkbox" checked onchange="reprocessRawData()" class="rounded border-zinc-300 text-[#9E1B32] focus:ring-[#9E1B32]" />
+                <span class="font-medium text-zinc-800">Filter hanya 17 Cabang Area IV Jatim-Bali</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="optDedupe" type="checkbox" checked onchange="reprocessRawData()" class="rounded border-zinc-300 text-[#9E1B32] focus:ring-[#9E1B32]" />
+                <span class="font-medium text-zinc-800">Cegah duplikat baris (<span class="font-mono-num">NOPOL + TGL_CAIR</span>)</span>
+              </label>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-[11px] font-semibold text-zinc-600 whitespace-nowrap" for="optCopySep">Pemisah Rumus Copy:</label>
+              <select
+                id="optCopySep"
+                onchange="renderPreview()"
+                class="h-7 px-2 border border-zinc-200 rounded-md bg-white text-[11px] font-mono-num focus:outline-none focus:border-zinc-900"
+                title="File .xlsx selalu memakai koma (,) standar Excel; opsi ini untuk tombol Copy Baris ke Google Sheets"
+              >
+                <option value=";" selected>; (Google Sheets Indonesia)</option>
+                <option value=",">, (Google Sheets English)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Collapsible Mapping Guide -->
+      <section id="mappingGuidePanel" class="hidden bg-white border border-zinc-200 rounded-xl p-4 sm:p-5 shadow-2xs">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 text-xs">
+          <div>
+            <h3 class="font-bold text-zinc-900 mb-2">Mapping Kolom System (.xls) → Dashboard (.xlsx)</h3>
+            <div class="border border-zinc-200 rounded-lg overflow-hidden">
+              <table class="w-full text-left text-[11px]">
+                <thead class="bg-zinc-900 text-white">
+                  <tr>
+                    <th class="px-2.5 py-1.5">Kolom OS / Sales</th>
+                    <th class="px-2.5 py-1.5">Sumber Data Raw / Rumus</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-100 font-mono-num">
+                  <tr><td class="px-2.5 py-1 font-sans font-medium">A · CABANG</td><td class="px-2.5 py-1">AU · KANTOR_ → Kode 3 huruf (BRO..TAG)</td></tr>
+                  <tr><td class="px-2.5 py-1 font-sans font-medium">B · SHOWROOM</td><td class="px-2.5 py-1">C · NAMA_DEBITUR</td></tr>
+                  <tr><td class="px-2.5 py-1 font-sans font-medium">C · TYPE KENDARAAN</td><td class="px-2.5 py-1">Y · TIPE_KEND</td></tr>
+                  <tr><td class="px-2.5 py-1 font-sans font-medium">D · NOPOL (OS) / D · TAHUN (Sales)</td><td class="px-2.5 py-1">H · no_polisi / AB · TAHUN_BUAT</td></tr>
+                  <tr><td class="px-2.5 py-1 font-sans font-medium">E · TAHUN (OS) / E · NOPOL (Sales)</td><td class="px-2.5 py-1">AB · TAHUN_BUAT / H · no_polisi</td></tr>
+                  <tr><td class="px-2.5 py-1 font-sans font-medium">F · AMOUNT PH (RP)</td><td class="px-2.5 py-1">M · POKOK_HUTANG</td></tr>
+                  <tr><td class="px-2.5 py-1 font-sans font-medium">G · TGL_CAIR</td><td class="px-2.5 py-1">J · tgl_valuta</td></tr>
+                  <tr><td class="px-2.5 py-1 font-sans font-medium">H · STATUS AWAL (OS)</td><td class="px-2.5 py-1">Tetap: NEW BOOKING</td></tr>
+                  <tr><td class="px-2.5 py-1 font-sans font-medium">I · HARI KE- (OS)</td><td class="px-2.5 py-1">=TODAY()-G{row}</td></tr>
+                  <tr><td class="px-2.5 py-1 font-sans font-medium">J · STATUS UPDATE (OS)</td><td class="px-2.5 py-1">=IF(I{row}&lt;=30,"New",...,"RO 7UP")</td></tr>
+                  <tr><td class="px-2.5 py-1 font-sans font-medium">K · TGL_JTH TEMPO (OS)</td><td class="px-2.5 py-1">=G{row}+30</td></tr>
+                  <tr><td class="px-2.5 py-1 font-sans font-medium">L · UPCOMING / OVERDUE DAYS (OS)</td><td class="px-2.5 py-1">=IF(REGEXMATCH(N{row};"(?i)lunas");IFERROR(MAX(0;DATEVALUE(...)-K{row});0);TODAY()-K{row})</td></tr>
+                  <tr><td class="px-2.5 py-1 font-sans font-medium">M · CREDIT MARKETING OFFICER (OS) / J (Sales)</td><td class="px-2.5 py-1">E · cmo</td></tr>
+                  <tr><td class="px-2.5 py-1 font-sans font-medium">H–I · PERIODE SALES BULAN &amp; TAHUN (Sales)</td><td class="px-2.5 py-1">Otomatis dari TGL_CAIR (mis. DESEMBER, 2026)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3 class="font-bold text-zinc-900 mb-2">Daftar Kode 17 Cabang Area IV Jatim-Bali</h3>
+            <div id="branchRefGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px] font-mono-num"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Empty Prompt State -->
+      <section
+        id="emptyStateCard"
+        class="bg-white border border-zinc-200 rounded-xl p-10 text-center shadow-2xs"
+      >
+        <div class="max-w-md mx-auto">
+          <div class="w-12 h-12 mx-auto rounded-xl bg-zinc-100 text-zinc-500 flex items-center justify-center mb-3">
+            <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-sm font-bold text-zinc-900">Belum Ada File Raw yang Diproses</h3>
+          <p class="text-xs text-zinc-500 mt-1">
+            Upload satu atau beberapa file <span class="font-mono-num">.xls / .xlsx</span> tarikan pencairan di atas. Tool akan otomatis menyaring 17 cabang Area IV Jatim-Bali, mengonversi ke format <strong>OS</strong> &amp; <strong>Sales</strong>, dan menyiapkan file <span class="font-mono-num">.xlsx</span> atau teks siap paste ke Google Sheets.
+          </p>
+        </div>
+      </section>
+
+      <!-- Results Workspace -->
+      <section id="resultsSection" class="hidden space-y-4">
+        <!-- Summary Strip -->
+        <div class="bg-white border border-zinc-200 rounded-xl shadow-2xs grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200">
+          <div class="p-3.5 sm:p-4">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Total Baris Raw</div>
+            <div id="statRawTotal" class="text-lg font-bold font-mono-num text-zinc-900 mt-1">0</div>
+            <div id="statRawMeta" class="text-[11px] text-zinc-500 mt-0.5">0 file diproses</div>
+          </div>
+          <div class="p-3.5 sm:p-4">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-[#9E1B32]">Lolos Area IV Jatim-Bali</div>
+            <div id="statConvertedUnits" class="text-lg font-bold font-mono-num text-zinc-900 mt-1">0 Unit</div>
+            <div id="statExcludedMeta" class="text-[11px] text-zinc-500 mt-0.5">0 baris non-Area IV disaring</div>
+          </div>
+          <div class="p-3.5 sm:p-4">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Total Amount PH</div>
+            <div id="statTotalPh" class="text-lg font-bold font-mono-num text-zinc-900 mt-1">Rp 0</div>
+            <div id="statTotalPhShort" class="text-[11px] text-zinc-500 mt-0.5">-</div>
+          </div>
+          <div class="p-3.5 sm:p-4">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Cabang Terdeteksi</div>
+            <div id="statBranchCount" class="text-lg font-bold font-mono-num text-zinc-900 mt-1">0 / 17</div>
+            <div id="statDateRange" class="text-[11px] text-zinc-500 mt-0.5">-</div>
+          </div>
+          <div class="p-3.5 sm:p-4 col-span-2 lg:col-span-1 flex flex-col justify-center gap-1.5">
+            <button
+              type="button"
+              onclick="downloadCombinedWorkbook()"
+              class="w-full px-3 py-1.5 text-xs font-semibold rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white transition inline-flex items-center justify-center gap-1.5"
+              title="Download 1 file Excel berisi 2 sheet terpisah (Sheet OS + Sheet Sales)"
+            >
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+              <span>Download Gabungan (.xlsx)</span>
+            </button>
+            <div class="text-[10px] text-zinc-400 text-center">Berisi Sheet OS &amp; Sheet Sales terpisah</div>
+          </div>
+        </div>
+
+        <!-- Branch Breakdown Chips -->
+        <div class="bg-white border border-zinc-200 rounded-xl p-3.5 shadow-2xs">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-600">Rekap Unit per Cabang Area IV</span>
+            <span id="dupInfoBadge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200"></span>
+          </div>
+          <div id="branchChipsContainer" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Separate Output Mode Tabs (OS vs SALES) -->
+        <div class="bg-white border border-zinc-200 rounded-xl shadow-2xs overflow-hidden">
+          <div class="px-4 py-3 border-b border-zinc-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-zinc-50/70">
+            <div class="inline-flex rounded-lg border border-zinc-200 bg-white p-1 self-start">
+              <button
+                type="button"
+                id="tabBtnOS"
+                onclick="switchPreviewMode('OS')"
+                class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-zinc-900 text-white transition flex items-center gap-1.5"
+              >
+                <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+                <span>Format OS (17 Kolom)</span>
+              </button>
+              <button
+                type="button"
+                id="tabBtnSALES"
+                onclick="switchPreviewMode('SALES')"
+                class="px-3.5 py-1.5 rounded-md text-xs font-medium text-zinc-600 hover:text-zinc-900 transition flex items-center gap-1.5"
+              >
+                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+                <span>Format Sales (10 Kolom)</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                  id="previewSearchInput"
+                  type="text"
+                  oninput="renderPreview()"
+                  placeholder="Cari cabang, showroom, nopol, CMO..."
+                  class="h-8 pl-8 pr-3 text-xs border border-zinc-200 rounded-lg bg-white focus:outline-none focus:border-zinc-900 w-56 sm:w-64"
+                />
+              </div>
+
+              <!-- Action buttons change cleanly per active tab (OS or SALES) -->
+              <button
+                type="button"
+                id="btnDownloadActiveExcel"
+                onclick="downloadActiveExcel()"
+                class="h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition inline-flex items-center gap-1.5 shadow-2xs"
+              >
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span id="btnDownloadActiveLabel">Download Excel OS (.xlsx)</span>
+              </button>
+
+              <button
+                type="button"
+                id="btnCopyRows"
+                onclick="copyActiveTsv(false)"
+                class="h-8 px-3 rounded-lg bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-200 text-xs font-semibold transition inline-flex items-center gap-1.5"
+                title="Salin data baris tanpa header untuk langsung Ctrl+V ke Google Sheets"
+              >
+                <i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i>
+                <span>Copy Baris (Google Sheets)</span>
+              </button>
+
+              <button
+                type="button"
+                id="btnCopyWithHeader"
+                onclick="copyActiveTsv(true)"
+                class="h-8 px-2.5 rounded-lg bg-white hover:bg-zinc-100 text-zinc-600 border border-zinc-200 text-xs font-medium transition inline-flex items-center gap-1.5"
+                title="Salin header + seluruh baris"
+              >
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>+ Header</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="px-4 py-2 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
+            <div id="previewModeNote">
+              Menampilkan format standar sheet OS (kolom I–L menggunakan rumus Excel/Google Sheets mulai baris 2 saat ekspor .xlsx).
+            </div>
+            <div id="previewCountLabel" class="font-mono-num font-semibold text-zinc-700">0 baris</div>
+          </div>
+
+          <div class="overflow-x-auto max-h-[540px] custom-scrollbar">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead id="previewTableHead" class="bg-zinc-900 text-white sticky top-0 z-10 text-[11px]"></thead>
+              <tbody id="previewTableBody" class="divide-y divide-zinc-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 text-[11px] text-zinc-400 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200/80">
+      <span>G-One Raw Data Converter · Area IV Jatim-Bali (Terpisah dari Dashboard Utama)</span>
+      <span>Diproses 100% lokal di browser — file raw tidak dikirim ke server manapun.</span>
+    </footer>
+
+    <script>
+      // ==========================================
+      // REFERENSI 17 CABANG AREA IV JATIM-BALI
+      // ==========================================
+      const AREA4_BRANCHES = [
+        { code: "BRO", name: "BOJONEGORO", rawId: "034", aliases: ["BOJONEGORO"] },
+        { code: "BWI", name: "BANYUWANGI", rawId: "031", aliases: ["BANYUWANGI"] },
+        { code: "DPS", name: "DENPASAR", rawId: "035", aliases: ["DENPASAR"] },
+        { code: "GRE", name: "GRESIK", rawId: "082", aliases: ["GRESIK"] },
+        { code: "GYR", name: "GIANYAR", rawId: "036", aliases: ["GIANYAR"] },
+        { code: "JBR", name: "JEMBER", rawId: "033", aliases: ["JEMBER"] },
+        { code: "KDR", name: "KEDIRI", rawId: "029", aliases: ["KEDIRI"] },
+        { code: "KTS", name: "KERTOSONO", rawId: "081", aliases: ["KERTOSONO"] },
+        { code: "MUN", name: "MADIUN", rawId: "032", aliases: ["MADIUN"] },
+        { code: "MLG", name: "MALANG", rawId: "027", aliases: ["MALANG"] },
+        { code: "MJK", name: "MOJOKERTO", rawId: "030", aliases: ["MOJOKERTO"] },
+        { code: "PBG", name: "PROBOLINGGO", rawId: "084", aliases: ["PROBOLINGGO"] },
+        { code: "SDO", name: "SIDOARJO", rawId: "026", aliases: ["SIDOARJO"] },
+        { code: "SBY", name: "SURABAYA", rawId: "025", aliases: ["SURABAYA", "SURABAYA 1", "SURABAYA1"] },
+        { code: "SBZ", name: "SURABAYA 2", rawId: "028", aliases: ["SURABAYA 2", "SURABAYA2"] },
+        { code: "TBN", name: "TABANAN", rawId: "037", aliases: ["TABANAN"] },
+        { code: "TAG", name: "TULUNGAGUNG", rawId: "075", aliases: ["TULUNGAGUNG"] },
+      ];
+
+      const KANTOR_TO_BRANCH = new Map();
+      const RAWID_TO_BRANCH = new Map();
+      const CODE_SET = new Set();
+      AREA4_BRANCHES.forEach((b) => {
+        CODE_SET.add(b.code);
+        RAWID_TO_BRANCH.set(b.rawId, b);
+        b.aliases.forEach((a) => KANTOR_TO_BRANCH.set(a, b));
+      });
+
+      const ID_MONTHS_UPPER = [
+        "JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI",
+        "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER",
+      ];
+      const ID_MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
+
+      const state = {
+        files: [], // { name, rowCount, sheetName }
+        rawRows: [], // raw objects extracted across all uploaded files
+        converted: [], // Area IV / active converted records
+        rawTotalCount: 0,
+        excludedNonArea4Count: 0,
+        dedupedRemovedCount: 0,
+        previewMode: "OS", // "OS" | "SALES"
+      };
+
+      const fmtNum = new Intl.NumberFormat("id-ID");
+      const fmtIDR = new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0,
+      });
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        const box = document.getElementById("toastBox");
+        const txt = document.getElementById("toastText");
+        if (!box || !txt) return;
+        txt.textContent = msg;
+        box.classList.remove("hidden");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => box.classList.add("hidden"), 3500);
+      }
+
+      function toggleMappingGuide() {
+        const p = document.getElementById("mappingGuidePanel");
+        if (p) p.classList.toggle("hidden");
+      }
+
+      function renderBranchRefGrid() {
+        const grid = document.getElementById("branchRefGrid");
+        if (!grid) return;
+        grid.innerHTML = AREA4_BRANCHES.map(
+          (b) => `
+            <div class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 flex items-center justify-between gap-2">
+              <span class="font-bold text-[#9E1B32]">${b.code}</span>
+              <span class="text-zinc-700 truncate">${b.name}</span>
+            </div>
+          `
+        ).join("");
+      }
+
+      function normalizeHeaderName(val) {
+        return String(val || "").trim().toUpperCase().replace(/\s+/g, " ");
+      }
+
+      /**
+       * Mencocokkan kolom dari nama header tarikan system dengan fallback posisi kolom Excel eksak:
+       * C=NAMA_DEBITUR (2), E=cmo (4), H=no_polisi (7), J=tgl_valuta (9), M=POKOK_HUTANG (12),
+       * Y=TIPE_KEND (24), AB=TAHUN_BUAT (27), AU=KANTOR_ (46).
+       */
+      function resolveRawColumnIndices(headerRow) {
+        const normHeaders = (headerRow || []).map((h) => normalizeHeaderName(h));
+        const cleanHeaders = normHeaders.map((h) => h.replace(/[^A-Z0-9]/g, ""));
+
+        const findByAliases = (aliases, fallbackIdx) => {
+          for (const a of aliases) {
+            const idx = normHeaders.indexOf(a);
+            if (idx !== -1) return idx;
+          }
+          for (const a of aliases) {
+            const clean = a.replace(/[^A-Z0-9]/g, "");
+            const idx = cleanHeaders.indexOf(clean);
+            if (idx !== -1) return idx;
+          }
+          return normHeaders.length > fallbackIdx ? fallbackIdx : -1;
+        };
+
+        return {
+          kantor: findByAliases(["KANTOR_", "KANTOR", "NAMA_CABANG", "NAMA CABANG"], 46), // AU
+          kdcab: findByAliases(["CABANG", "KDCAB"], 0), // A
+          showroom: findByAliases(["NAMA_DEBITUR", "NAMA_DEBUTUR", "NAMA DEBITUR", "SHOWROOM"], 2), // C
+          typeKend: findByAliases(["TIPE_KEND", "TYPE KENDARAAN", "TIPE KENDARAAN"], 24), // Y
+          nopol: findByAliases(["NO_POLISI", "NOPOL", "NO POLISI"], 7), // H
+          tahun: findByAliases(["TAHUN_BUAT", "TAHUN", "THN"], 27), // AB
+          ph: findByAliases(["POKOK_HUTANG", "AMOUNT PH (RP)", "AMOUNT PH", "POKOK"], 12), // M
+          tglValuta: findByAliases(["TGL_VALUTA", "TGL_CAIR", "TGL CAIR", "TGL_BUKA"], 9), // J
+          jtTempo: findByAliases(["JT_TEMPO", "TGL_JTH TEMPO", "TGL_JT"], 10), // K
+          cmo: findByAliases(["CMO", "CREDIT MARKETING OFFICER"], 4), // E
+          surveyor: findByAliases(["NMSURVEYOR", "NAMA_SURVEYOR"], 6), // G
+          noFas: findByAliases(["NO_FAS", "NOPK"], 1), // B
+        };
+      }
+
+      function normalizeKantorString(raw) {
+        return String(raw || "")
+          .trim()
+          .toUpperCase()
+          .replace(/[-_]+/g, " ")
+          .replace(/\s+/g, " ");
+      }
+
+      function mapRawBranch(kantorRaw, kdcabRaw) {
+        const kantorNorm = normalizeKantorString(kantorRaw);
+        if (KANTOR_TO_BRANCH.has(kantorNorm)) {
+          return { ...KANTOR_TO_BRANCH.get(kantorNorm), isArea4: true, rawKantor: kantorNorm };
+        }
+        if (CODE_SET.has(kantorNorm)) {
+          const found = AREA4_BRANCHES.find((b) => b.code === kantorNorm);
+          return { ...found, isArea4: true, rawKantor: kantorNorm };
+        }
+        const rawCode = String(kdcabRaw ?? "").trim();
+        const paddedCode = /^\d+$/.test(rawCode) ? rawCode.padStart(3, "0") : rawCode.toUpperCase();
+        if (RAWID_TO_BRANCH.has(paddedCode)) {
+          return { ...RAWID_TO_BRANCH.get(paddedCode), isArea4: true, rawKantor: kantorNorm || paddedCode };
+        }
+        return {
+          code: kantorNorm || paddedCode || "-",
+          name: kantorNorm || paddedCode || "-",
+          isArea4: false,
+          rawKantor: kantorNorm || paddedCode || "-",
+        };
+      }
+
+      function parseNumericAmount(val) {
+        if (typeof val === "number") return isNaN(val) ? 0 : Math.round(val);
+        let str = String(val ?? "").trim();
+        if (!str) return 0;
+        str = str.replace(/rp/gi, "").replace(/\s+/g, "");
+        if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(str)) {
+          str = str.replace(/\./g, "").replace(",", ".");
+        } else if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(str)) {
+          str = str.replace(/,/g, "");
+        } else {
+          str = str.replace(/[^0-9.-]/g, "");
+        }
+        const num = parseFloat(str);
+        return isNaN(num) ? 0 : Math.round(num);
+      }
+
+      /** Konversi serial Excel atau string tanggal menjadi UTC Midnight Date */
+      function parseExcelOrStringDate(rawVal) {
+        if (rawVal === undefined || rawVal === null || rawVal === "") return null;
+        if (rawVal instanceof Date && !isNaN(rawVal.getTime())) {
+          return new Date(Date.UTC(rawVal.getFullYear(), rawVal.getMonth(), rawVal.getDate()));
+        }
+        if (typeof rawVal === "number" && !isNaN(rawVal) && rawVal > 20000 && rawVal < 80000) {
+          const ms = Date.UTC(1899, 11, 30) + Math.round(rawVal) * 86400000;
+          const d = new Date(ms);
+          return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+        }
+        const str = String(rawVal).trim();
+        if (!str) return null;
+
+        // ISO YYYY-MM-DD
+        const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (isoMatch) {
+          const y = parseInt(isoMatch[1], 10);
+          const m = parseInt(isoMatch[2], 10);
+          const d = parseInt(isoMatch[3], 10);
+          if (y >= 1990 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            return new Date(Date.UTC(y, m - 1, d));
+          }
+        }
+
+        // Numeric serial as string
+        if (/^\d{5}(?:\.\d+)?$/.test(str)) {
+          const serial = Math.round(parseFloat(str));
+          if (serial > 20000 && serial < 80000) {
+            const ms = Date.UTC(1899, 11, 30) + serial * 86400000;
+            const d = new Date(ms);
+            return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+          }
+        }
+
+        // Slash dates: SheetJS raw=false biasanya MM/DD/YY(YY), atau DD/MM/YY(YY)
+        const slashMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
+        if (slashMatch) {
+          const p1 = parseInt(slashMatch[1], 10);
+          const p2 = parseInt(slashMatch[2], 10);
+          let y = parseInt(slashMatch[3], 10);
+          if (y < 100) y += 2000;
+          let m, d;
+          if (p1 > 12) {
+            d = p1;
+            m = p2;
+          } else if (p2 > 12) {
+            m = p1;
+            d = p2;
+          } else {
+            // Pada system core tarikan raw (.xls fmt Excel US), p1/p2 umumnya DD/MM atau MM/DD -> default DD/MM kecuali format US
+            d = p1;
+            m = p2;
+          }
+          if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            return new Date(Date.UTC(y, m - 1, d));
+          }
+        }
+
+        return null;
+      }
+
+      function addUtcDays(utcDate, days) {
+        if (!utcDate) return null;
+        return new Date(utcDate.getTime() + days * 86400000);
+      }
+
+      function diffUtcDays(aUtc, bUtc) {
+        if (!aUtc || !bUtc) return null;
+        return Math.round((aUtc.getTime() - bUtc.getTime()) / 86400000);
+      }
+
+      function getTodayUtcMidnight() {
+        const now = new Date();
+        return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      }
+
+      function formatIsoUtc(utcDate) {
+        if (!utcDate) return "";
+        const y = utcDate.getUTCFullYear();
+        const m = String(utcDate.getUTCMonth() + 1).padStart(2, "0");
+        const d = String(utcDate.getUTCDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatDisplayUtc(utcDate) {
+        if (!utcDate) return "";
+        const d = utcDate.getUTCDate();
+        const m = ID_MONTHS_SHORT[utcDate.getUTCMonth()] || "";
+        const y = utcDate.getUTCFullYear();
+        return `${d} ${m} ${y}`;
+      }
+
+      function computeStatusUpdateLabel(days) {
+        if (days === null || days === undefined || isNaN(days)) return "";
+        if (days <= 30) return "New";
+        const thresholds = [
+          [60, "ROke-1"], [90, "ROke-2"], [119, "ROke-3"], [150, "ROke-4"], [180, "ROke-5"],
+          [210, "ROke-6"], [240, "ROke-7"], [270, "ROke-8"], [300, "ROke-9"], [330, "ROke-10"],
+          [360, "ROke-11"], [390, "ROke-12"], [420, "ROke-13"], [450, "ROke-14"], [480, "ROke-15"],
+          [510, "ROke-16"], [540, "ROke-17"], [570, "ROke-18"], [600, "ROke-19"], [630, "ROke-20"],
+          [660, "ROke-21"], [690, "ROke-22"], [720, "ROke-23"], [750, "ROke-24"], [780, "ROke-25"],
+          [810, "ROke-26"], [840, "ROke-27"], [870, "ROke-28"], [900, "ROke-29"], [930, "ROke-30"],
+          [960, "ROke-31"], [990, "ROke-32"], [1020, "ROke-33"], [1050, "ROke-34"], [1080, "ROke-35"],
+          [1110, "ROke-36"], [1140, "ROke-37"], [1170, "ROke-38"], [1200, "ROke-39"], [1230, "ROke-40"],
+          [1260, "ROke-41"], [1290, "ROke-42"], [1320, "ROke-43"], [1350, "ROke-44"], [1380, "ROke-45"],
+          [1410, "ROke-46"], [1440, "ROke-47"], [1470, "ROke-48"], [1500, "ROke-49"], [1530, "ROke-50"],
+        ];
+        for (const [limit, label] of thresholds) {
+          if (days <= limit) return label;
+        }
+        return "RO 7UP";
+      }
+
+      /** Bangun rumus Excel/Google Sheets persis struktur DASHBOARD AREA IV JATIM-BALI 2026.xlsx */
+      function buildOsRowFormulas(rowNum, mode, argSep = ",") {
+        const s = argSep === ";" ? ";" : ",";
+        const hariFormula = `TODAY()-G${rowNum}`;
+        let statusUpdateFormula = `IF(I${rowNum}<=30${s}"New"${s}`;
+        for (let k = 1; k <= 50; k++) {
+          const upper = k === 3 ? 119 : (k + 1) * 30;
+          statusUpdateFormula += `IF(I${rowNum}<=${upper}${s}"ROke-${k}"${s}`;
+        }
+        statusUpdateFormula += `"RO 7UP"` + ")".repeat(51);
+
+        const jtFormula = `G${rowNum}+30`;
+        const overdueFormula =
+          mode === "UNIVERSAL"
+            ? `IF(AND(ISNUMBER(SEARCH("lunas"${s}N${rowNum}))${s}NOT(ISNUMBER(SEARCH("belum"${s}N${rowNum})))${s}NOT(ISNUMBER(SEARCH("tidak"${s}N${rowNum}))))${s}0${s}TODAY()-K${rowNum})`
+            : `IF(REGEXMATCH(N${rowNum}${s}"(?i)lunas")${s}IFERROR(MAX(0${s}DATEVALUE(REGEXEXTRACT(N${rowNum}${s}"\\d+\\s+[A-Za-z]+")&" "&YEAR(K${rowNum}))-K${rowNum})${s}0)${s}TODAY()-K${rowNum})`;
+
+        return { hariFormula, statusUpdateFormula, jtFormula, overdueFormula };
+      }
+
+      function cleanTextCell(val) {
+        return String(val ?? "").trim().replace(/\s+/g, " ");
+      }
+
+      function parseWorkbookArrayBuffer(arrayBuffer, fileName) {
+        if (!window.XLSX) {
+          throw new Error("Library SheetJS belum termuat. Periksa koneksi internet lalu muat ulang halaman.");
+        }
+        const wb = window.XLSX.read(new Uint8Array(arrayBuffer), { type: "array", cellDates: false });
+        const extracted = [];
+
+        wb.SheetNames.forEach((sname) => {
+          const ws = wb.Sheets[sname];
+          const aoa = window.XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" });
+          if (!aoa || aoa.length <= 1) return;
+
+          // Cari baris header (baris pertama yang punya KANTOR_ / NAMA_DEBITUR / no_polisi / POKOK_HUTANG)
+          let headerIdx = 0;
+          for (let i = 0; i < Math.min(10, aoa.length); i++) {
+            const rowUp = (aoa[i] || []).map((c) => normalizeHeaderName(c));
+            if (
+              rowUp.some((h) => h.includes("NAMA_DEBITUR") || h.includes("NAMA DEBITUR")) ||
+              rowUp.some((h) => h === "KANTOR_" || h === "KANTOR") ||
+              rowUp.some((h) => h.includes("POKOK_HUTANG"))
+            ) {
+              headerIdx = i;
+              break;
+            }
+          }
+
+          const colMap = resolveRawColumnIndices(aoa[headerIdx]);
+          for (let r = headerIdx + 1; r < aoa.length; r++) {
+            const row = aoa[r];
+            if (!row || !row.length) continue;
+
+            const kantorRaw = colMap.kantor !== -1 ? row[colMap.kantor] : "";
+            const kdcabRaw = colMap.kdcab !== -1 ? row[colMap.kdcab] : "";
+            const showroom = cleanTextCell(colMap.showroom !== -1 ? row[colMap.showroom] : "");
+            const typeKend = cleanTextCell(colMap.typeKend !== -1 ? row[colMap.typeKend] : "");
+            const nopol = cleanTextCell(colMap.nopol !== -1 ? row[colMap.nopol] : "").toUpperCase();
+            const ph = parseNumericAmount(colMap.ph !== -1 ? row[colMap.ph] : 0);
+
+            // Skip baris kosong/summary di akhir tarikan system
+            if (!showroom && !nopol && ph <= 0) continue;
+
+            const tahunRaw = colMap.tahun !== -1 ? row[colMap.tahun] : "";
+            const tahunNum = parseInt(String(tahunRaw || "").replace(/[^\d]/g, ""), 10);
+            const tahun = !isNaN(tahunNum) && tahunNum >= 1980 && tahunNum <= 2040 ? tahunNum : "";
+
+            const tglCair = parseExcelOrStringDate(colMap.tglValuta !== -1 ? row[colMap.tglValuta] : "");
+            const rawJt = colMap.jtTempo !== -1 ? parseExcelOrStringDate(row[colMap.jtTempo]) : null;
+            const cmoRaw = cleanTextCell(colMap.cmo !== -1 ? row[colMap.cmo] : "");
+            const srvRaw = cleanTextCell(colMap.surveyor !== -1 ? row[colMap.surveyor] : "");
+            const cmo = (cmoRaw || srvRaw).toUpperCase();
+            const noFas = cleanTextCell(colMap.noFas !== -1 ? row[colMap.noFas] : "");
+
+            const branchInfo = mapRawBranch(kantorRaw, kdcabRaw);
+
+            extracted.push({
+              sourceFile: fileName,
+              sourceRow: r + 1,
+              isArea4: branchInfo.isArea4,
+              cbg: branchInfo.code,
+              kantorName: branchInfo.rawKantor,
+              showroom: showroom.toUpperCase(),
+              typeKend: typeKend.toUpperCase(),
+              nopol,
+              tahun,
+              ph,
+              tglCair,
+              tglJtFallback: rawJt || (tglCair ? addUtcDays(tglCair, 30) : null),
+              cmo,
+              noFas,
+              originalOrder: extracted.length,
+            });
+          }
+        });
+
+        return { fileName, sheetNames: wb.SheetNames, rows: extracted };
+      }
+
+      async function handleFileSelection(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+
+        try {
+          const parsedFiles = [];
+          const combinedRaw = [];
+
+          // Pertahankan file yang sudah dimuat sebelumnya + tambahkan file baru (ganti jika nama sama)
+          const existingByName = new Map();
+          state.rawRows.forEach((r) => {
+            if (!existingByName.has(r.sourceFile)) existingByName.set(r.sourceFile, []);
+            existingByName.get(r.sourceFile).push(r);
+          });
+          const fileMetaMap = new Map(state.files.map((f) => [f.name, f]));
+
+          for (const f of files) {
+            const buf = await f.arrayBuffer();
+            const parsed = parseWorkbookArrayBuffer(buf, f.name);
+            existingByName.set(f.name, parsed.rows);
+            fileMetaMap.set(f.name, { name: f.name, rowCount: parsed.rows.length, sheetName: parsed.sheetNames.join(", ") });
+          }
+
+          state.files = Array.from(fileMetaMap.values());
+          state.rawRows = [];
+          let seq = 0;
+          for (const f of state.files) {
+            const rows = existingByName.get(f.name) || [];
+            rows.forEach((r) => {
+              r.originalOrder = seq++;
+              state.rawRows.push(r);
+            });
+          }
+
+          suggestSheetNamesFromRaw();
+          reprocessRawData();
+          showToast(`Berhasil memuat ${files.length} file (${state.rawRows.length} baris raw total).`);
+        } catch (err) {
+          console.error(err);
+          alert("Gagal membaca file tarikan system: " + (err && err.message ? err.message : err));
+        } finally {
+          const inputEl = document.getElementById("rawFileInput");
+          if (inputEl) inputEl.value = "";
+        }
+      }
+
+      function removeSingleFile(fileName) {
+        state.files = state.files.filter((f) => f.name !== fileName);
+        state.rawRows = state.rawRows.filter((r) => r.sourceFile !== fileName);
+        if (state.files.length === 0) {
+          clearAllFiles();
+          return;
+        }
+        suggestSheetNamesFromRaw();
+        reprocessRawData();
+      }
+
+      function clearAllFiles() {
+        state.files = [];
+        state.rawRows = [];
+        state.converted = [];
+        state.rawTotalCount = 0;
+        state.excludedNonArea4Count = 0;
+        state.dedupedRemovedCount = 0;
+        renderLoadedFiles();
+        document.getElementById("emptyStateCard").classList.remove("hidden");
+        document.getElementById("resultsSection").classList.add("hidden");
+        document.getElementById("btnClearFiles").classList.add("hidden");
+        document.getElementById("btnClearFiles").classList.remove("inline-flex");
+      }
+
+      function suggestSheetNamesFromRaw() {
+        const counts = {};
+        state.rawRows.forEach((r) => {
+          if (r.tglCair) {
+            const key = `${r.tglCair.getUTCFullYear()}-${String(r.tglCair.getUTCMonth()).padStart(2, "0")}`;
+            counts[key] = (counts[key] || 0) + 1;
+          }
+        });
+        const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+        if (!top) return;
+        const [yrStr, mStr] = top[0].split("-");
+        const mUpper = ID_MONTHS_UPPER[parseInt(mStr, 10)] || "DESEMBER";
+        const mCap = mUpper.charAt(0) + mUpper.slice(1).toLowerCase();
+        const osNameEl = document.getElementById("optOsSheetName");
+        const salesNameEl = document.getElementById("optSalesSheetName");
+        if (osNameEl) osNameEl.value = `OS ${mCap} ${yrStr}`.slice(0, 31);
+        if (salesNameEl) salesNameEl.value = `Sales Tahun ${yrStr}`.slice(0, 31);
+      }
+
+      function reprocessRawData() {
+        renderLoadedFiles();
+        if (!state.rawRows.length) return;
+
+        const area4Only = document.getElementById("optArea4Only")?.checked ?? true;
+        const doDedupe = document.getElementById("optDedupe")?.checked ?? true;
+        const sortOrder = document.getElementById("optSortOrder")?.value || "CABANG_DATE";
+        const statusAwal = (document.getElementById("optStatusAwal")?.value || "NEW BOOKING").trim() || "NEW BOOKING";
+
+        state.rawTotalCount = state.rawRows.length;
+        let filtered = area4Only ? state.rawRows.filter((r) => r.isArea4) : [...state.rawRows];
+        state.excludedNonArea4Count = state.rawTotalCount - filtered.length;
+
+        let dupRemoved = 0;
+        if (doDedupe) {
+          const seen = new Set();
+          const deduped = [];
+          for (const r of filtered) {
+            const key = `${r.cbg}|${r.nopol}|${formatIsoUtc(r.tglCair)}|${r.noFas}`;
+            const altKey = r.nopol ? `${r.nopol}|${formatIsoUtc(r.tglCair)}` : key;
+            if (seen.has(altKey)) {
+              dupRemoved++;
+              continue;
+            }
+            seen.add(altKey);
+            deduped.push(r);
+          }
+          filtered = deduped;
+        }
+        state.dedupedRemovedCount = dupRemoved;
+
+        const todayUtc = getTodayUtcMidnight();
+        const enriched = filtered.map((r) => {
+          const jtDate = r.tglCair ? addUtcDays(r.tglCair, 30) : r.tglJtFallback;
+          const hariKe = r.tglCair ? diffUtcDays(todayUtc, r.tglCair) : null;
+          const statusUpdate = computeStatusUpdateLabel(hariKe);
+          const overdueDays = jtDate ? diffUtcDays(todayUtc, jtDate) : null;
+          const periodeBulan = r.tglCair ? ID_MONTHS_UPPER[r.tglCair.getUTCMonth()] : "";
+          const periodeTahun = r.tglCair ? r.tglCair.getUTCFullYear() : "";
+          return {
+            ...r,
+            statusAwal,
+            hariKe,
+            statusUpdate,
+            jtDate,
+            overdueDays,
+            periodeBulan,
+            periodeTahun,
+          };
+        });
+
+        enriched.sort((a, b) => {
+          if (sortOrder === "CABANG_DATE") {
+            const cmpCbg = a.cbg.localeCompare(b.cbg);
+            if (cmpCbg !== 0) return cmpCbg;
+            const tA = a.tglCair ? a.tglCair.getTime() : 0;
+            const tB = b.tglCair ? b.tglCair.getTime() : 0;
+            if (tA !== tB) return tA - tB;
+            return a.originalOrder - b.originalOrder;
+          } else if (sortOrder === "DATE_CABANG") {
+            const tA = a.tglCair ? a.tglCair.getTime() : 0;
+            const tB = b.tglCair ? b.tglCair.getTime() : 0;
+            if (tA !== tB) return tA - tB;
+            const cmpCbg = a.cbg.localeCompare(b.cbg);
+            if (cmpCbg !== 0) return cmpCbg;
+            return a.originalOrder - b.originalOrder;
+          }
+          return a.originalOrder - b.originalOrder;
+        });
+
+        state.converted = enriched;
+
+        document.getElementById("emptyStateCard").classList.add("hidden");
+        document.getElementById("resultsSection").classList.remove("hidden");
+        const clrBtn = document.getElementById("btnClearFiles");
+        clrBtn.classList.remove("hidden");
+        clrBtn.classList.add("inline-flex");
+
+        renderStatsAndChips();
+        renderPreview();
+      }
+
+      function renderLoadedFiles() {
+        const listEl = document.getElementById("loadedFileList");
+        if (!listEl) return;
+        if (!state.files.length) {
+          listEl.classList.add("hidden");
+          listEl.innerHTML = "";
+          return;
+        }
+        listEl.classList.remove("hidden");
+        listEl.innerHTML = state.files
+          .map(
+            (f) => `
+              <div class="px-2.5 py-1.5 rounded-lg bg-zinc-50 border border-zinc-200 flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                  <span class="font-medium text-zinc-900 truncate font-mono-num">${escapeHtml(f.name)}</span>
+                  <span class="text-[11px] text-zinc-500 shrink-0 font-mono-num">(${fmtNum.format(f.rowCount)} baris)</span>
+                </div>
+                <button
+                  type="button"
+                  onclick="removeSingleFile('${escapeHtml(f.name).replace(/'/g, "\\'")}')"
+                  class="text-zinc-400 hover:text-rose-600 p-0.5 rounded transition shrink-0"
+                  title="Hapus file ini"
+                >
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            `
+          )
+          .join("");
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function formatShortIDR(num) {
+        const n = Number(num) || 0;
+        const abs = Math.abs(n);
+        const sign = n < 0 ? "-" : "";
+        if (abs >= 1e9) return `${sign}Rp ${(abs / 1e9).toFixed(3).replace(".", ",")} M`;
+        if (abs >= 1e6) return `${sign}Rp ${(abs / 1e6).toFixed(2).replace(".", ",")} Jt`;
+        return fmtIDR.format(n);
+      }
+
+      function renderStatsAndChips() {
+        const totalPh = state.converted.reduce((acc, r) => acc + (r.ph || 0), 0);
+        document.getElementById("statRawTotal").textContent = fmtNum.format(state.rawTotalCount);
+        document.getElementById("statRawMeta").textContent = `${state.files.length} file diunggah`;
+        document.getElementById("statConvertedUnits").textContent = `${fmtNum.format(state.converted.length)} Unit`;
+        document.getElementById("statExcludedMeta").textContent = `${fmtNum.format(state.excludedNonArea4Count)} baris luar Area IV disaring`;
+        document.getElementById("statTotalPh").textContent = formatShortIDR(totalPh);
+        document.getElementById("statTotalPhShort").textContent = fmtIDR.format(totalPh);
+
+        const branchCounts = {};
+        const dateSet = new Set();
+        state.converted.forEach((r) => {
+          branchCounts[r.cbg] = (branchCounts[r.cbg] || 0) + 1;
+          if (r.tglCair) dateSet.add(formatDisplayUtc(r.tglCair));
+        });
+        const activeArea4Count = AREA4_BRANCHES.filter((b) => branchCounts[b.code] > 0).length;
+        document.getElementById("statBranchCount").textContent = `${activeArea4Count} / 17`;
+        const dates = Array.from(dateSet);
+        document.getElementById("statDateRange").textContent = dates.length > 0 ? dates.join(", ") : "-";
+
+        const dupEl = document.getElementById("dupInfoBadge");
+        if (state.dedupedRemovedCount > 0) {
+          dupEl.textContent = `${state.dedupedRemovedCount} duplikat dihapus`;
+          dupEl.classList.remove("hidden");
+        } else {
+          dupEl.classList.add("hidden");
+        }
+
+        const chipsEl = document.getElementById("branchChipsContainer");
+        const orderedCounts = AREA4_BRANCHES.map((b) => ({ code: b.code, name: b.name, count: branchCounts[b.code] || 0 }));
+        Object.keys(branchCounts).forEach((k) => {
+          if (!CODE_SET.has(k)) orderedCounts.push({ code: k, name: k, count: branchCounts[k] });
+        });
+
+        chipsEl.innerHTML = orderedCounts
+          .map((item) => {
+            const active = item.count > 0;
+            return `
+              <span
+                class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-[11px] font-mono-num ${
+                  active
+                    ? "bg-zinc-900 text-white border-zinc-900"
+                    : "bg-zinc-50 text-zinc-400 border-zinc-200"
+                }"
+                title="${escapeHtml(item.name)}"
+              >
+                <span class="font-bold">${escapeHtml(item.code)}</span>
+                <span class="${active ? "text-emerald-300" : "text-zinc-300"}">${item.count}</span>
+              </span>
+            `;
+          })
+          .join("");
+      }
+
+      function switchPreviewMode(mode) {
+        state.previewMode = mode === "SALES" ? "SALES" : "OS";
+        const btnOs = document.getElementById("tabBtnOS");
+        const btnSales = document.getElementById("tabBtnSALES");
+        const activeCls = "px-3.5 py-1.5 rounded-md text-xs font-semibold bg-zinc-900 text-white transition flex items-center gap-1.5";
+        const idleCls = "px-3.5 py-1.5 rounded-md text-xs font-medium text-zinc-600 hover:text-zinc-900 transition flex items-center gap-1.5";
+        if (state.previewMode === "OS") {
+          btnOs.className = activeCls;
+          btnSales.className = idleCls;
+          document.getElementById("btnDownloadActiveLabel").textContent = "Download Excel OS (.xlsx)";
+          document.getElementById("previewModeNote").textContent =
+            "Format standar 17 kolom sheet OS (HARI KE-, STATUS UPDATE, TGL_JTH TEMPO & OVERDUE terisi rumus sesuai pengaturan).";
+        } else {
+          btnOs.className = idleCls;
+          btnSales.className = activeCls;
+          document.getElementById("btnDownloadActiveLabel").textContent = "Download Excel Sales (.xlsx)";
+          document.getElementById("previewModeNote").textContent =
+            "Format standar 10 kolom sheet Sales (PERIODE SALES BULAN & TAHUN diambil otomatis dari tanggal pencairan).";
+        }
+        renderPreview();
+      }
+
+      function getFilteredPreviewRows() {
+        const q = (document.getElementById("previewSearchInput")?.value || "").trim().toLowerCase();
+        if (!q) return state.converted;
+        return state.converted.filter((r) =>
+          `${r.cbg} ${r.kantorName} ${r.showroom} ${r.typeKend} ${r.nopol} ${r.cmo}`.toLowerCase().includes(q)
+        );
+      }
+
+      function renderPreview() {
+        const headEl = document.getElementById("previewTableHead");
+        const bodyEl = document.getElementById("previewTableBody");
+        if (!headEl || !bodyEl) return;
+
+        const rows = getFilteredPreviewRows();
+        const startRow = Math.max(2, parseInt(document.getElementById("optPasteStartRow")?.value || "2", 10) || 2);
+        document.getElementById("previewCountLabel").textContent = `${fmtNum.format(rows.length)} baris`;
+
+        if (state.previewMode === "OS") {
+          const osHeaders = [
+            "No", "CABANG", "SHOWROOM ", "TYPE KENDARAAN", "NOPOL", "TAHUN", "AMOUNT PH (RP)",
+            "TGL_CAIR", "STATUS AWAL", "HARI KE-", "STATUS UPDATE", "TGL_JTH TEMPO",
+            "UPCOMING / OVERDUE DAYS", "CREDIT MARKETING OFFICER", "BUNGA RO", "FOTO RO", "CEK UNIT KE-1", "CEK UNIT KE-2",
+          ];
+          headEl.innerHTML = `<tr>${osHeaders.map((h) => `<th class="px-2.5 py-2 whitespace-nowrap font-semibold">${escapeHtml(h)}</th>`).join("")}</tr>`;
+
+          if (!rows.length) {
+            bodyEl.innerHTML = `<tr><td colspan="18" class="px-4 py-8 text-center text-zinc-400">Tidak ada baris yang sesuai pencarian.</td></tr>`;
+            return;
+          }
+
+          bodyEl.innerHTML = rows
+            .map((r, i) => {
+              const rowNum = startRow + i;
+              const f = buildOsRowFormulas(
+                rowNum,
+                document.getElementById("optFormulaMode")?.value || "GSHEETS_REGEX",
+                document.getElementById("optCopySep")?.value || ";"
+              );
+              return `
+                <tr class="hover:bg-zinc-50 transition-colors">
+                  <td class="px-2.5 py-1.5 font-mono-num text-zinc-400">${i + 1}</td>
+                  <td class="px-2.5 py-1.5 font-mono-num font-bold text-zinc-900">${escapeHtml(r.cbg)}</td>
+                  <td class="px-2.5 py-1.5 font-medium text-zinc-900 max-w-[200px] truncate" title="${escapeHtml(r.showroom)}">${escapeHtml(r.showroom)}</td>
+                  <td class="px-2.5 py-1.5 text-zinc-700 max-w-[210px] truncate" title="${escapeHtml(r.typeKend)}">${escapeHtml(r.typeKend)}</td>
+                  <td class="px-2.5 py-1.5 font-mono-num font-semibold whitespace-nowrap">${escapeHtml(r.nopol)}</td>
+                  <td class="px-2.5 py-1.5 font-mono-num text-center">${r.tahun || "-"}</td>
+                  <td class="px-2.5 py-1.5 font-mono-num text-right whitespace-nowrap">${fmtNum.format(r.ph)}</td>
+                  <td class="px-2.5 py-1.5 font-mono-num whitespace-nowrap">${formatDisplayUtc(r.tglCair)}</td>
+                  <td class="px-2.5 py-1.5 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200 text-[10px] font-semibold">${escapeHtml(r.statusAwal)}</span></td>
+                  <td class="px-2.5 py-1.5 font-mono-num text-right" title="=${escapeHtml(f.hariFormula)}">${r.hariKe ?? "-"}</td>
+                  <td class="px-2.5 py-1.5 font-mono-num whitespace-nowrap"><span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">${escapeHtml(r.statusUpdate)}</span></td>
+                  <td class="px-2.5 py-1.5 font-mono-num whitespace-nowrap" title="=${escapeHtml(f.jtFormula)}">${formatDisplayUtc(r.jtDate)}</td>
+                  <td class="px-2.5 py-1.5 font-mono-num text-right whitespace-nowrap" title="=${escapeHtml(f.overdueFormula)}">${r.overdueDays ?? "-"}</td>
+                  <td class="px-2.5 py-1.5 text-zinc-700 max-w-[190px] truncate" title="${escapeHtml(r.cmo)}">${escapeHtml(r.cmo)}</td>
+                  <td class="px-2.5 py-1.5 text-zinc-300">-</td>
+                  <td class="px-2.5 py-1.5 text-zinc-300">-</td>
+                  <td class="px-2.5 py-1.5 text-zinc-300">-</td>
+                  <td class="px-2.5 py-1.5 text-zinc-300">-</td>
+                </tr>
+              `;
+            })
+            .join("");
+        } else {
+          const salesHeaders = [
+            "No", "CABANG", "SHOWROOM ", "TYPE KENDARAAN", "TAHUN", "NOPOL",
+            "AMOUNT PH (RP)", "TGL_CAIR", "PERIODE SALES BULAN", "PERIODE SALES TAHUN", "CREDIT MARKETING OFFICER",
+          ];
+          headEl.innerHTML = `<tr>${salesHeaders.map((h) => `<th class="px-2.5 py-2 whitespace-nowrap font-semibold">${escapeHtml(h)}</th>`).join("")}</tr>`;
+
+          if (!rows.length) {
+            bodyEl.innerHTML = `<tr><td colspan="11" class="px-4 py-8 text-center text-zinc-400">Tidak ada baris yang sesuai pencarian.</td></tr>`;
+            return;
+          }
+
+          bodyEl.innerHTML = rows
+            .map(
+              (r, i) => `
+                <tr class="hover:bg-zinc-50 transition-colors">
+                  <td class="px-2.5 py-1.5 font-mono-num text-zinc-400">${i + 1}</td>
+                  <td class="px-2.5 py-1.5 font-mono-num font-bold text-zinc-900">${escapeHtml(r.cbg)}</td>
+                  <td class="px-2.5 py-1.5 font-medium text-zinc-900 max-w-[210px] truncate" title="${escapeHtml(r.showroom)}">${escapeHtml(r.showroom)}</td>
+                  <td class="px-2.5 py-1.5 text-zinc-700 max-w-[220px] truncate" title="${escapeHtml(r.typeKend)}">${escapeHtml(r.typeKend)}</td>
+                  <td class="px-2.5 py-1.5 font-mono-num text-center">${r.tahun || "-"}</td>
+                  <td class="px-2.5 py-1.5 font-mono-num font-semibold whitespace-nowrap">${escapeHtml(r.nopol)}</td>
+                  <td class="px-2.5 py-1.5 font-mono-num text-right whitespace-nowrap">${fmtNum.format(r.ph)}</td>
+                  <td class="px-2.5 py-1.5 font-mono-num whitespace-nowrap">${formatDisplayUtc(r.tglCair)}</td>
+                  <td class="px-2.5 py-1.5 font-mono-num font-semibold text-[#9E1B32] whitespace-nowrap">${escapeHtml(r.periodeBulan)}</td>
+                  <td class="px-2.5 py-1.5 font-mono-num text-center">${r.periodeTahun || ""}</td>
+                  <td class="px-2.5 py-1.5 text-zinc-700 max-w-[200px] truncate" title="${escapeHtml(r.cmo)}">${escapeHtml(r.cmo)}</td>
+                </tr>
+              `
+            )
+            .join("");
+        }
+      }
+
+      const OS_EXACT_HEADERS = [
+        "CABANG", "SHOWROOM ", "TYPE KENDARAAN", "NOPOL", "TAHUN", "AMOUNT PH (RP)",
+        "TGL_CAIR", "STATUS AWAL", "HARI KE-", "STATUS UPDATE", "TGL_JTH TEMPO",
+        "UPCOMING / OVERDUE DAYS", "CREDIT MARKETING OFFICER", "BUNGA RO", "FOTO RO", "CEK UNIT KE-1", "CEK UNIT KE-2",
+      ];
+
+      const SALES_EXACT_HEADERS = [
+        "CABANG", "SHOWROOM ", "TYPE KENDARAAN", "TAHUN", "NOPOL", "AMOUNT PH (RP)",
+        "TGL_CAIR", "PERIODE SALES BULAN", "PERIODE SALES TAHUN", "CREDIT MARKETING OFFICER",
+      ];
+
+      function safeExcelSheetName(name) {
+        return (String(name || "Sheet").replace(/[\\/?*\[\]:]/g, " ").replace(/\s+/g, " ").trim() || "Sheet").slice(0, 31);
+      }
+
+      function populateOsWorksheet(wb, records, sheetName, formulaMode) {
+        const ws = wb.addWorksheet(safeExcelSheetName(sheetName || "OS Desember 2026"));
+        const headerRow = ws.addRow(OS_EXACT_HEADERS);
+        headerRow.height = 22;
+        headerRow.eachCell((cell) => {
+          cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF18181B" } };
+          cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+        });
+
+        const thinBorder = {
+          top: { style: "thin", color: { argb: "FFE4E4E7" } },
+          left: { style: "thin", color: { argb: "FFE4E4E7" } },
+          bottom: { style: "thin", color: { argb: "FFE4E4E7" } },
+          right: { style: "thin", color: { argb: "FFE4E4E7" } },
+        };
+
+        records.forEach((r, idx) => {
+          const excelRowNum = idx + 2;
+          const f = buildOsRowFormulas(excelRowNum, formulaMode, ",");
+          const hariVal = formulaMode === "STATIC" ? (r.hariKe ?? "") : { formula: f.hariFormula, result: r.hariKe ?? 0 };
+          const statusUpdVal = formulaMode === "STATIC" ? r.statusUpdate : { formula: f.statusUpdateFormula, result: r.statusUpdate };
+          const jtVal = formulaMode === "STATIC" ? r.jtDate : { formula: f.jtFormula, result: r.jtDate };
+          const odVal = formulaMode === "STATIC" ? (r.overdueDays ?? "") : { formula: f.overdueFormula, result: r.overdueDays ?? 0 };
+
+          const row = ws.addRow([
+            r.cbg,
+            r.showroom,
+            r.typeKend,
+            r.nopol,
+            r.tahun || "",
+            r.ph,
+            r.tglCair || "",
+            r.statusAwal,
+            hariVal,
+            statusUpdVal,
+            jtVal,
+            odVal,
+            r.cmo,
+            "",
+            "",
+            "",
+            "",
+          ]);
+
+          row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+            cell.font = { name: "Calibri", size: 10, color: { argb: "FF18181B" } };
+            cell.border = thinBorder;
+            if (colNumber === 1 || colNumber === 5 || colNumber === 8 || colNumber === 10) {
+              cell.alignment = { vertical: "middle", horizontal: "center" };
+            } else if (colNumber === 6 || colNumber === 9 || colNumber === 12) {
+              cell.alignment = { vertical: "middle", horizontal: "right" };
+            } else {
+              cell.alignment = { vertical: "middle", horizontal: "left" };
+            }
+          });
+
+          row.getCell(5).numFmt = "0";
+          row.getCell(6).numFmt = "#,##0";
+          if (r.tglCair) row.getCell(7).numFmt = "d mmm yyyy";
+          row.getCell(9).numFmt = "#,##0";
+          if (r.jtDate) row.getCell(11).numFmt = "d mmm yyyy";
+          row.getCell(12).numFmt = "#,##0";
+        });
+
+        ws.views = [{ state: "frozen", ySplit: 1 }];
+        ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: OS_EXACT_HEADERS.length } };
+        const widths = [10, 32, 32, 15, 9, 16, 14, 15, 10, 14, 15, 22, 26, 16, 16, 16, 16];
+        widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+        return ws;
+      }
+
+      function populateSalesWorksheet(wb, records, sheetName) {
+        const ws = wb.addWorksheet(safeExcelSheetName(sheetName || "Sales Tahun 2026"));
+        const headerRow = ws.addRow(SALES_EXACT_HEADERS);
+        headerRow.height = 22;
+        headerRow.eachCell((cell) => {
+          cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF18181B" } };
+          cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+        });
+
+        const thinBorder = {
+          top: { style: "thin", color: { argb: "FFE4E4E7" } },
+          left: { style: "thin", color: { argb: "FFE4E4E7" } },
+          bottom: { style: "thin", color: { argb: "FFE4E4E7" } },
+          right: { style: "thin", color: { argb: "FFE4E4E7" } },
+        };
+
+        records.forEach((r) => {
+          const row = ws.addRow([
+            r.cbg,
+            r.showroom,
+            r.typeKend,
+            r.tahun || "",
+            r.nopol,
+            r.ph,
+            r.tglCair || "",
+            r.periodeBulan,
+            r.periodeTahun || "",
+            r.cmo,
+          ]);
+
+          row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+            cell.font = { name: "Calibri", size: 10, color: { argb: "FF18181B" } };
+            cell.border = thinBorder;
+            if (colNumber === 1 || colNumber === 4 || colNumber === 8 || colNumber === 9) {
+              cell.alignment = { vertical: "middle", horizontal: "center" };
+            } else if (colNumber === 6) {
+              cell.alignment = { vertical: "middle", horizontal: "right" };
+            } else {
+              cell.alignment = { vertical: "middle", horizontal: "left" };
+            }
+          });
+
+          row.getCell(4).numFmt = "0";
+          row.getCell(6).numFmt = "#,##0";
+          if (r.tglCair) row.getCell(7).numFmt = "d mmm yyyy";
+          row.getCell(9).numFmt = "0";
+        });
+
+        ws.views = [{ state: "frozen", ySplit: 1 }];
+        ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: SALES_EXACT_HEADERS.length } };
+        const widths = [10, 32, 32, 9, 15, 16, 14, 20, 18, 28];
+        widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+        return ws;
+      }
+
+      function createExcelWorkbook() {
+        if (!window.ExcelJS || typeof window.ExcelJS.Workbook !== "function") {
+          throw new Error("Modul ExcelJS belum termuat. Periksa koneksi internet lalu muat ulang halaman.");
+        }
+        const wb = new window.ExcelJS.Workbook();
+        wb.created = new Date();
+        return wb;
+      }
+
+      async function downloadWorkbookBlob(wb, filename) {
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", filename);
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+          if (link.parentNode) document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }, 1000);
+      }
+
+      async function downloadActiveExcel() {
+        if (!state.converted.length) {
+          showToast("Belum ada data untuk diekspor.");
+          return;
+        }
+        const rows = getFilteredPreviewRows();
+        if (!rows.length) {
+          showToast("Tidak ada baris yang cocok dengan pencarian.");
+          return;
+        }
+        const wb = createExcelWorkbook();
+        const todayIso = formatIsoUtc(getTodayUtcMidnight());
+        const formulaMode = document.getElementById("optFormulaMode")?.value || "GSHEETS_REGEX";
+
+        if (state.previewMode === "OS") {
+          const sheetName = (document.getElementById("optOsSheetName")?.value || "OS Desember 2026").trim();
+          populateOsWorksheet(wb, rows, sheetName, formulaMode);
+          const safeName = safeExcelSheetName(sheetName).replace(/\s+/g, "_");
+          await downloadWorkbookBlob(wb, `Converted_OS_${safeName}_${todayIso}.xlsx`);
+          showToast(`File Excel OS (${rows.length} baris) berhasil diunduh.`);
+        } else {
+          const sheetName = (document.getElementById("optSalesSheetName")?.value || "Sales Tahun 2026").trim();
+          populateSalesWorksheet(wb, rows, sheetName);
+          const safeName = safeExcelSheetName(sheetName).replace(/\s+/g, "_");
+          await downloadWorkbookBlob(wb, `Converted_Sales_${safeName}_${todayIso}.xlsx`);
+          showToast(`File Excel Sales (${rows.length} baris) berhasil diunduh.`);
+        }
+      }
+
+      async function downloadCombinedWorkbook() {
+        if (!state.converted.length) {
+          showToast("Belum ada data untuk diekspor.");
+          return;
+        }
+        const wb = createExcelWorkbook();
+        const todayIso = formatIsoUtc(getTodayUtcMidnight());
+        const formulaMode = document.getElementById("optFormulaMode")?.value || "GSHEETS_REGEX";
+        const osName = (document.getElementById("optOsSheetName")?.value || "OS Desember 2026").trim();
+        let salesName = (document.getElementById("optSalesSheetName")?.value || "Sales Tahun 2026").trim();
+        if (safeExcelSheetName(osName) === safeExcelSheetName(salesName)) {
+          salesName = `${salesName} (Sales)`.slice(0, 31);
+        }
+
+        populateOsWorksheet(wb, state.converted, osName, formulaMode);
+        populateSalesWorksheet(wb, state.converted, salesName);
+        await downloadWorkbookBlob(wb, `Converted_OS_dan_Sales_Area_IV_${todayIso}.xlsx`);
+        showToast(`Workbook gabungan (Sheet '${osName}' & '${salesName}') berhasil diunduh.`);
+      }
+
+      function buildTsvPayload(mode, includeHeader) {
+        const rows = getFilteredPreviewRows();
+        const startRow = Math.max(2, parseInt(document.getElementById("optPasteStartRow")?.value || "2", 10) || 2);
+        const formulaMode = document.getElementById("optFormulaMode")?.value || "GSHEETS_REGEX";
+        const copySep = document.getElementById("optCopySep")?.value || ";";
+        const sanitizeTsv = (v) => String(v ?? "").replace(/[\t\r\n]+/g, " ").trim();
+
+        const lines = [];
+        if (mode === "OS") {
+          if (includeHeader) lines.push(OS_EXACT_HEADERS.join("\t"));
+          rows.forEach((r, idx) => {
+            const rowNum = startRow + idx;
+            const f = buildOsRowFormulas(rowNum, formulaMode, copySep);
+            lines.push(
+              [
+                sanitizeTsv(r.cbg),
+                sanitizeTsv(r.showroom),
+                sanitizeTsv(r.typeKend),
+                sanitizeTsv(r.nopol),
+                r.tahun || "",
+                r.ph,
+                formatIsoUtc(r.tglCair),
+                sanitizeTsv(r.statusAwal),
+                formulaMode === "STATIC" ? (r.hariKe ?? "") : `=${f.hariFormula}`,
+                formulaMode === "STATIC" ? r.statusUpdate : `=${f.statusUpdateFormula}`,
+                formulaMode === "STATIC" ? formatIsoUtc(r.jtDate) : `=${f.jtFormula}`,
+                formulaMode === "STATIC" ? (r.overdueDays ?? "") : `=${f.overdueFormula}`,
+                sanitizeTsv(r.cmo),
+                "", "", "", "",
+              ].join("\t")
+            );
+          });
+        } else {
+          if (includeHeader) lines.push(SALES_EXACT_HEADERS.join("\t"));
+          rows.forEach((r) => {
+            lines.push(
+              [
+                sanitizeTsv(r.cbg),
+                sanitizeTsv(r.showroom),
+                sanitizeTsv(r.typeKend),
+                r.tahun || "",
+                sanitizeTsv(r.nopol),
+                r.ph,
+                formatIsoUtc(r.tglCair),
+                sanitizeTsv(r.periodeBulan),
+                r.periodeTahun || "",
+                sanitizeTsv(r.cmo),
+              ].join("\t")
+            );
+          });
+        }
+        return lines.join("\n");
+      }
+
+      async function copyActiveTsv(includeHeader) {
+        const rows = getFilteredPreviewRows();
+        if (!rows.length) {
+          showToast("Tidak ada baris untuk disalin.");
+          return;
+        }
+        const tsv = buildTsvPayload(state.previewMode, includeHeader);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(tsv);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = tsv;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          const startRow = Math.max(2, parseInt(document.getElementById("optPasteStartRow")?.value || "2", 10) || 2);
+          showToast(
+            `${rows.length} baris ${state.previewMode} disalin ke clipboard` +
+              (state.previewMode === "OS" ? ` (referensi baris mulai #${startRow}).` : ".")
+          );
+        } catch (err) {
+          alert("Gagal menyalin ke clipboard: " + err);
+        }
+      }
+
+      // Drag-and-drop wiring
+      window.addEventListener("DOMContentLoaded", () => {
+        renderBranchRefGrid();
+        if (window.lucide) lucide.createIcons();
+
+        const dz = document.getElementById("dropZone");
+        if (dz) {
+          ["dragenter", "dragover"].forEach((evtName) => {
+            dz.addEventListener(evtName, (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              dz.classList.add("border-[#9E1B32]", "bg-rose-50/40");
+            });
+          });
+          ["dragleave", "drop"].forEach((evtName) => {
+            dz.addEventListener(evtName, (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              dz.classList.remove("border-[#9E1B32]", "bg-rose-50/40");
+            });
+          });
+          dz.addEventListener("drop", (e) => {
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+              handleFileSelection(e.dataTransfer.files);
+            }
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
